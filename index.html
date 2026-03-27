@@ -1,0 +1,2495 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>TradingView Shell Mock</title>
+		<meta charset="UTF-8" />
+		<meta
+			name="viewport"
+			content="width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0"
+		/>
+		<style>
+			:root {
+				color-scheme: dark;
+				--watchlist-columns: minmax(0, 1.18fr) minmax(86px, 1.02fr) minmax(76px, 0.9fr) minmax(82px, 0.94fr);
+			}
+
+			html, body {
+				width: 100%;
+				height: 100%;
+				margin: 0;
+				background: #0f1116;
+			}
+
+			body {
+				font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+				overflow: hidden;
+			}
+
+			#app-shell {
+				display: flex;
+				width: 100%;
+				height: 100%;
+				background: #0f1116;
+			}
+
+			#chart-shell {
+				position: relative;
+				flex: 1 1 auto;
+				min-width: 0;
+				height: 100%;
+			}
+
+			#tv_chart_container {
+				width: 100%;
+				height: 100%;
+			}
+
+			#debug-log {
+				position: absolute;
+				left: 12px;
+				bottom: 12px;
+				z-index: 20;
+				max-width: 520px;
+				max-height: 180px;
+				overflow: auto;
+				padding: 8px 10px;
+				border: 1px solid rgba(255, 255, 255, 0.12);
+				border-radius: 8px;
+				background: rgba(8, 10, 14, 0.88);
+				color: #cfd6e4;
+				font: 12px/1.5 Menlo, Monaco, monospace;
+				white-space: pre-wrap;
+				pointer-events: none;
+			}
+
+			#asrvc-dashboard {
+				position: absolute;
+				top: 72px;
+				right: 92px;
+				z-index: 18;
+				width: 228px;
+				padding: 12px 14px;
+				border: 1px solid rgba(255, 255, 255, 0.08);
+				border-radius: 12px;
+				background: rgba(13, 17, 23, 0.88);
+				backdrop-filter: blur(10px);
+				box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+				color: #eceff1;
+			}
+
+			#asrvc-dashboard.is-hidden {
+				display: none;
+			}
+
+			.asrvc-dash-title {
+				margin: 0 0 10px;
+				font-size: 12px;
+				font-weight: 700;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: #90a4ae;
+			}
+
+			.asrvc-dash-grid {
+				display: grid;
+				grid-template-columns: 1fr auto;
+				gap: 8px 10px;
+				align-items: center;
+			}
+
+			.asrvc-dash-label {
+				font-size: 12px;
+				color: #b0bec5;
+			}
+
+			.asrvc-dash-value {
+				font-size: 12px;
+				font-weight: 600;
+				color: #eceff1;
+				text-align: right;
+			}
+
+			.asrvc-dash-value.is-strong {
+				font-size: 18px;
+				font-weight: 700;
+			}
+
+			#right-shell {
+				position: relative;
+				width: 463.68px;
+				height: 100%;
+				display: flex;
+				flex: 0 0 463.68px;
+				border-left: 1px solid #2a2e39;
+				background: #111317;
+			}
+
+			#right-main {
+				width: 419.68px;
+				height: 100%;
+				display: flex;
+				flex: 0 0 419.68px;
+				flex-direction: column;
+				border-right: 1px solid #2a2e39;
+				background: #111317;
+				overflow: hidden;
+				box-sizing: border-box;
+				position: relative;
+				z-index: 1;
+			}
+
+			#right-rail {
+				width: 44px;
+				height: 100%;
+				display: flex;
+				flex: 0 0 44px;
+				flex-direction: column;
+				align-items: center;
+				background: #111317;
+				box-sizing: border-box;
+				position: relative;
+				z-index: 1;
+			}
+
+			.rail-spacer {
+				flex: 1 1 auto;
+			}
+
+			.rail-button {
+				all: unset;
+				width: 44px;
+				height: 44px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: #b8bec9;
+				box-sizing: border-box;
+				cursor: default;
+			}
+
+			.rail-button svg {
+				width: 44px;
+				height: 44px;
+			}
+
+			.rail-button:hover {
+				background: rgba(255, 255, 255, 0.04);
+			}
+
+			.rail-button.is-active {
+				color: #ffffff;
+			}
+
+			#watchlist-panel {
+				display: flex;
+				flex-direction: column;
+				height: 100%;
+				min-height: 0;
+			}
+
+			.watchlist-toolbar {
+				height: 42px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: 0 6px 0 12px;
+				border-bottom: 1px solid #242932;
+				color: #d1d4dc;
+				box-sizing: border-box;
+				background: linear-gradient(180deg, rgba(17, 19, 23, 0.98) 0%, rgba(17, 19, 23, 1) 100%);
+				flex: 0 0 42px;
+			}
+
+			.watchlist-toolbar-title {
+				font-size: 24px;
+				font-weight: 600;
+				letter-spacing: 0;
+				transform: translateY(-1px);
+			}
+
+			.watchlist-toolbar-title::after {
+				content: none;
+			}
+
+			.watchlist-toolbar-actions {
+				display: flex;
+				gap: 1px;
+			}
+
+			.watchlist-icon-button {
+				all: unset;
+				width: 44px;
+				height: 44px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: #aeb4c0;
+				border-radius: 4px;
+				cursor: default;
+			}
+
+			.watchlist-icon-button:hover {
+				background: rgba(255, 255, 255, 0.04);
+				color: #f1f3f6;
+			}
+
+			.watchlist-icon-button svg {
+				width: 26px;
+				height: 26px;
+			}
+
+			.watchlist-table-header {
+				position: relative;
+				display: grid;
+				grid-template-columns: var(--watchlist-columns);
+				align-items: center;
+				width: 100%;
+				min-width: 100%;
+				font-size: 14px;
+				font-weight: 300;
+				line-height: 18px;
+				border-bottom: 1px solid #242932;
+				color: #8a909a;
+				letter-spacing: 0.01em;
+				background: #111317;
+				box-shadow: inset 0 -1px 0 #20242d;
+				flex: 0 0 36px;
+			}
+
+			.watchlist-table-header span {
+				height: 36px;
+				display: flex;
+				align-items: center;
+				justify-content: flex-end;
+				padding: 4px 10px 4px 0;
+				box-sizing: border-box;
+				white-space: nowrap;
+				overflow: hidden;
+				min-width: 0;
+			}
+
+			.watchlist-table-header span:first-child {
+				justify-content: flex-start;
+				padding-left: 16px;
+				padding-right: 8px;
+			}
+
+			.watchlist-body {
+				flex: 1 1 auto;
+				min-height: 0;
+				overflow: auto;
+				background: #111317;
+				padding-bottom: 12px;
+			}
+
+			.watchlist-body.is-hidden,
+			.watchlist-table-header.is-hidden,
+			.watchlist-search-panel.is-hidden {
+				display: none;
+			}
+
+			.watchlist-row {
+				all: unset;
+				display: grid;
+				grid-template-columns: var(--watchlist-columns);
+				align-items: center;
+				position: relative;
+				width: 100%;
+				height: 38px;
+				background: #111317;
+				border-top: 1px solid #242932;
+				border-bottom: 1px solid #242932;
+				box-sizing: border-box;
+				color: #d1d4dc;
+				cursor: pointer;
+				user-select: none;
+			}
+
+			.watchlist-row.is-reorderable {
+				cursor: grab;
+			}
+
+			.watchlist-row.is-dragging {
+				opacity: 0.45;
+				cursor: grabbing;
+			}
+
+			.watchlist-row.drag-target::before {
+				content: "";
+				position: absolute;
+				left: 10px;
+				right: 10px;
+				top: -1px;
+				border-top: 2px solid #5b6472;
+				pointer-events: none;
+			}
+
+			.watchlist-row:hover {
+				background: #141821;
+			}
+
+			.watchlist-row.is-active::after {
+				content: "";
+				position: absolute;
+				inset: 2px 5px;
+				border: 1px solid rgba(177, 184, 194, 0.72);
+				border-radius: 7px;
+				pointer-events: none;
+			}
+
+			.watchlist-symbol-cell {
+				min-width: 0;
+				display: flex;
+				align-items: center;
+				gap: 0;
+				padding-left: 16px;
+				padding-right: 8px;
+				overflow: hidden;
+				box-sizing: border-box;
+			}
+
+			.watchlist-symbol-text {
+				display: inline-block;
+				min-width: 0;
+				flex: 1 1 auto;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+				font-size: 14px;
+				line-height: 18px;
+				color: #d9d9d9;
+				font-weight: 300;
+			}
+
+			.watchlist-badge {
+				display: none;
+			}
+
+			.watchlist-number {
+				display: block;
+				min-width: 0;
+				text-align: right;
+				padding-right: 10px;
+				font-size: 14px;
+				line-height: 18px;
+				font-variant-numeric: tabular-nums;
+				white-space: nowrap;
+				overflow: visible;
+				text-overflow: clip;
+				font-weight: 300;
+				box-sizing: border-box;
+			}
+
+			.watchlist-number.plus {
+				color: #00b8a9;
+			}
+
+			.watchlist-number.minus {
+				color: #ff4d5f;
+			}
+
+			.watchlist-row .watchlist-number:last-of-type {
+				padding-right: 36px;
+			}
+
+			.watchlist-row-remove {
+				position: absolute;
+				right: 10px;
+				top: 50%;
+				transform: translateY(-50%);
+				width: 22px;
+				height: 18px;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				color: #8b90a0;
+				border-radius: 4px;
+				background: #111317;
+				box-shadow: 0 0 0 8px #111317;
+				opacity: 0;
+				pointer-events: none;
+				transition: opacity 100ms ease, color 100ms ease, background-color 100ms ease;
+				cursor: pointer;
+				z-index: 3;
+			}
+
+			.watchlist-row:hover .watchlist-row-remove {
+				opacity: 1;
+				pointer-events: auto;
+				background: #111317;
+			}
+
+			.watchlist-row-remove:hover {
+				background: rgba(255, 255, 255, 0.06);
+				color: #d9d9d9;
+			}
+
+			.watchlist-body::-webkit-scrollbar {
+				width: 8px;
+			}
+
+			.watchlist-body::-webkit-scrollbar-thumb {
+				background: #2a2e39;
+				border-radius: 999px;
+			}
+
+			.watchlist-search-panel {
+				flex: 1 1 auto;
+				min-height: 0;
+				display: flex;
+				flex-direction: column;
+				background: #111317;
+			}
+
+			.watchlist-search-topbar {
+				height: 40px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: 0 10px;
+				border-bottom: 1px solid #242932;
+				box-sizing: border-box;
+			}
+
+			.watchlist-search-title {
+				font-size: 14px;
+				line-height: 18px;
+				color: #d9d9d9;
+				font-weight: 500;
+			}
+
+			.watchlist-search-close {
+				all: unset;
+				width: 22px;
+				height: 22px;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				color: #aeb4c0;
+				border-radius: 4px;
+				cursor: pointer;
+			}
+
+			.watchlist-search-close:hover {
+				background: rgba(255, 255, 255, 0.04);
+				color: #ffffff;
+			}
+
+			.watchlist-search-box {
+				padding: 10px;
+				border-bottom: 1px solid #242932;
+			}
+
+			.watchlist-search-input {
+				width: 100%;
+				height: 34px;
+				border: 1px solid #2a2e39;
+				border-radius: 8px;
+				background: #151922;
+				color: #d9d9d9;
+				box-sizing: border-box;
+				padding: 0 12px;
+				font-size: 14px;
+				outline: none;
+			}
+
+			.watchlist-search-input::placeholder {
+				color: #707784;
+			}
+
+			.watchlist-search-results {
+				flex: 1 1 auto;
+				min-height: 0;
+				overflow: auto;
+				padding-bottom: 12px;
+			}
+
+			.watchlist-search-results::-webkit-scrollbar {
+				width: 8px;
+			}
+
+			.watchlist-search-results::-webkit-scrollbar-thumb {
+				background: #2a2e39;
+				border-radius: 999px;
+			}
+
+			.watchlist-search-row {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) auto;
+				align-items: center;
+				gap: 8px;
+				padding: 10px 10px 10px 12px;
+				border-bottom: 1px solid #242932;
+				box-sizing: border-box;
+			}
+
+			.watchlist-search-meta {
+				min-width: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 2px;
+			}
+
+			.watchlist-search-symbol {
+				font-size: 14px;
+				line-height: 18px;
+				color: #d9d9d9;
+				font-weight: 500;
+			}
+
+			.watchlist-search-desc {
+				font-size: 12px;
+				line-height: 16px;
+				color: #7f8691;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+
+			.watchlist-search-add {
+				all: unset;
+				width: 22px;
+				height: 22px;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				color: #d9d9d9;
+				border-radius: 4px;
+				cursor: pointer;
+			}
+
+			.watchlist-search-add:hover {
+				background: rgba(255, 255, 255, 0.04);
+			}
+
+			.watchlist-search-add.is-added {
+				color: #5e6673;
+				cursor: default;
+			}
+
+			.watchlist-search-empty {
+				padding: 18px 12px;
+				font-size: 13px;
+				line-height: 18px;
+				color: #7f8691;
+			}
+		</style>
+
+		<script type="text/javascript" src="charting_library/charting_library.standalone.js"></script>
+		<script type="text/javascript" src="custom_indicators/asrvc.js"></script>
+
+		<script type="text/javascript">
+			function appendDebugLog(message) {
+				var node = document.getElementById("debug-log");
+				if (!node) {
+					return;
+				}
+				node.textContent += message + "\n";
+			}
+
+			window.addEventListener("error", function(event) {
+				console.error("Page error:", event.message, event.error);
+				appendDebugLog("[error] " + event.message);
+			});
+
+			window.addEventListener("unhandledrejection", function(event) {
+				console.error("Unhandled promise rejection:", event.reason);
+				appendDebugLog("[rejection] " + String(event.reason));
+			});
+
+			function getParameterByName(name) {
+				name = name.replace(/[\[]/, "\\[").replace(/[\]]/, "\\]");
+				var regex = new RegExp("[\\?&]" + name + "=([^&#]*)");
+				var results = regex.exec(location.search);
+				return results === null ? "" : decodeURIComponent(results[1].replace(/\+/g, " "));
+			}
+
+			function makeLogoDataUri(text, background, foreground) {
+				var svg =
+					'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">' +
+					'<rect width="40" height="40" rx="20" fill="' + background + '"/>' +
+					'<text x="20" y="25" text-anchor="middle" font-size="16" font-family="Arial, sans-serif" fill="' + foreground + '">' +
+					text +
+					"</text></svg>";
+				return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+			}
+
+			function hexToRgb(hex) {
+				var normalized = (hex || "").replace("#", "");
+				if (normalized.length === 3) {
+					normalized = normalized.split("").map(function(ch) { return ch + ch; }).join("");
+				}
+				return {
+					r: parseInt(normalized.slice(0, 2), 16),
+					g: parseInt(normalized.slice(2, 4), 16),
+					b: parseInt(normalized.slice(4, 6), 16)
+				};
+			}
+
+			function rgbToHex(rgb) {
+				function part(value) {
+					var clamped = Math.max(0, Math.min(255, Math.round(value)));
+					var text = clamped.toString(16);
+					return text.length === 1 ? "0" + text : text;
+				}
+				return "#" + part(rgb.r) + part(rgb.g) + part(rgb.b);
+			}
+
+			function interpolateHex(fromHex, toHex, ratio) {
+				var from = hexToRgb(fromHex);
+				var to = hexToRgb(toHex);
+				return rgbToHex({
+					r: from.r + (to.r - from.r) * ratio,
+					g: from.g + (to.g - from.g) * ratio,
+					b: from.b + (to.b - from.b) * ratio
+				});
+			}
+
+			function getASRVCRiskColor(risk) {
+				var cGreenDp = "#1B5E20";
+				var cGreenLt = "#81C784";
+				var cYellow = "#FBC02D";
+				var cRedLite = "#EF5350";
+				var cRedDeep = "#B71C1C";
+				if (!Number.isFinite(risk)) {
+					return cYellow;
+				}
+				if (risk < 0.25) {
+					return interpolateHex(cGreenDp, cGreenLt, risk / 0.25);
+				}
+				if (risk < 0.5) {
+					return interpolateHex(cGreenLt, cYellow, (risk - 0.25) / 0.25);
+				}
+				if (risk < 0.75) {
+					return interpolateHex(cYellow, cRedLite, (risk - 0.5) / 0.25);
+				}
+				return interpolateHex(cRedLite, cRedDeep, (risk - 0.75) / 0.25);
+			}
+
+			var symbolCatalog = [
+				{
+					symbol: "EWY",
+					full_name: "NYSEARCA:EWY",
+					description: "iShares MSCI South Korea ETF",
+					exchange: "NYSE Arca",
+					listed_exchange: "NYSE Arca",
+					type: "etf",
+					pricescale: 100,
+					price: 129.36,
+					volatility: 1.1,
+					logo_urls: [makeLogoDataUri("E", "#16a3ff", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "SPX",
+					full_name: "SP:SPX",
+					description: "S&P 500 Index",
+					exchange: "S&P",
+					listed_exchange: "S&P",
+					type: "index",
+					pricescale: 100,
+					price: 6590.53,
+					volatility: 14,
+					logo_urls: [makeLogoDataUri("5", "#dc2626", "#ffffff")],
+					exchange_logo: makeLogoDataUri("S", "#111827", "#ffffff")
+				},
+				{
+					symbol: "NDX",
+					full_name: "NASDAQ:NDX",
+					description: "Nasdaq 100 Index",
+					exchange: "NASDAQ",
+					listed_exchange: "NASDAQ",
+					type: "index",
+					pricescale: 100,
+					price: 24230.56,
+					volatility: 22,
+					logo_urls: [makeLogoDataUri("1", "#0284c7", "#ffffff")],
+					exchange_logo: makeLogoDataUri("Q", "#111827", "#ffffff")
+				},
+				{
+					symbol: "EEM",
+					full_name: "NYSEARCA:EEM",
+					description: "iShares MSCI Emerging Markets ETF",
+					exchange: "NYSE Arca",
+					listed_exchange: "NYSE Arca",
+					type: "etf",
+					pricescale: 100,
+					price: 57.45,
+					volatility: 0.8,
+					logo_urls: [makeLogoDataUri("I", "#0ea5e9", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "AAPL",
+					full_name: "NASDAQ:AAPL",
+					description: "Apple Inc.",
+					exchange: "NASDAQ",
+					listed_exchange: "NASDAQ",
+					type: "stock",
+					pricescale: 100,
+					price: 253.94,
+					volatility: 1.7,
+					logo_urls: [makeLogoDataUri("A", "#111827", "#ffffff")],
+					exchange_logo: makeLogoDataUri("Q", "#111827", "#ffffff")
+				},
+				{
+					symbol: "MSFT",
+					full_name: "NASDAQ:MSFT",
+					description: "Microsoft Corporation",
+					exchange: "NASDAQ",
+					listed_exchange: "NASDAQ",
+					type: "stock",
+					pricescale: 100,
+					price: 370.39,
+					volatility: 1.9,
+					logo_urls: [makeLogoDataUri("M", "#2563eb", "#ffffff")],
+					exchange_logo: makeLogoDataUri("Q", "#111827", "#ffffff")
+				},
+				{
+					symbol: "NVDA",
+					full_name: "NASDAQ:NVDA",
+					description: "NVIDIA Corporation",
+					exchange: "NASDAQ",
+					listed_exchange: "NASDAQ",
+					type: "stock",
+					pricescale: 100,
+					price: 180.02,
+					volatility: 2.5,
+					logo_urls: [makeLogoDataUri("N", "#65a30d", "#ffffff")],
+					exchange_logo: makeLogoDataUri("Q", "#111827", "#ffffff")
+				},
+				{
+					symbol: "BTCUSDT",
+					full_name: "BINANCE:BTCUSDT",
+					description: "Bitcoin / TetherUS",
+					exchange: "BINANCE",
+					listed_exchange: "BINANCE",
+					type: "crypto",
+					pricescale: 100,
+					price: 70920.25,
+					volatility: 180,
+					logo_urls: [makeLogoDataUri("B", "#f97316", "#ffffff")],
+					exchange_logo: makeLogoDataUri("B", "#111827", "#fbbf24")
+				},
+				{
+					symbol: "ETHUSDT",
+					full_name: "BINANCE:ETHUSDT",
+					description: "Ethereum / TetherUS",
+					exchange: "BINANCE",
+					listed_exchange: "BINANCE",
+					type: "crypto",
+					pricescale: 100,
+					price: 2161.26,
+					volatility: 18,
+					logo_urls: [makeLogoDataUri("E", "#6366f1", "#ffffff")],
+					exchange_logo: makeLogoDataUri("B", "#111827", "#fbbf24")
+				},
+				{
+					symbol: "SOLUSDT",
+					full_name: "BINANCE:SOLUSDT",
+					description: "Solana / TetherUS",
+					exchange: "BINANCE",
+					listed_exchange: "BINANCE",
+					type: "crypto",
+					pricescale: 100,
+					price: 176.42,
+					volatility: 6.4,
+					logo_urls: [makeLogoDataUri("S", "#14b8a6", "#ffffff")],
+					exchange_logo: makeLogoDataUri("B", "#111827", "#fbbf24")
+				},
+				{
+					symbol: "XRPUSDT",
+					full_name: "BINANCE:XRPUSDT",
+					description: "XRP / TetherUS",
+					exchange: "BINANCE",
+					listed_exchange: "BINANCE",
+					type: "crypto",
+					pricescale: 10000,
+					price: 0.62,
+					volatility: 0.03,
+					logo_urls: [makeLogoDataUri("X", "#2563eb", "#ffffff")],
+					exchange_logo: makeLogoDataUri("B", "#111827", "#fbbf24")
+				},
+				{
+					symbol: "TSLA",
+					full_name: "NASDAQ:TSLA",
+					description: "Tesla Inc.",
+					exchange: "NASDAQ",
+					listed_exchange: "NASDAQ",
+					type: "stock",
+					pricescale: 100,
+					price: 244.88,
+					volatility: 4.2,
+					logo_urls: [makeLogoDataUri("T", "#ef4444", "#ffffff")],
+					exchange_logo: makeLogoDataUri("Q", "#111827", "#ffffff")
+				},
+				{
+					symbol: "AMZN",
+					full_name: "NASDAQ:AMZN",
+					description: "Amazon.com Inc.",
+					exchange: "NASDAQ",
+					listed_exchange: "NASDAQ",
+					type: "stock",
+					pricescale: 100,
+					price: 187.15,
+					volatility: 2.8,
+					logo_urls: [makeLogoDataUri("A", "#f59e0b", "#111827")],
+					exchange_logo: makeLogoDataUri("Q", "#111827", "#ffffff")
+				},
+				{
+					symbol: "GOOGL",
+					full_name: "NASDAQ:GOOGL",
+					description: "Alphabet Inc. Class A",
+					exchange: "NASDAQ",
+					listed_exchange: "NASDAQ",
+					type: "stock",
+					pricescale: 100,
+					price: 172.64,
+					volatility: 2.1,
+					logo_urls: [makeLogoDataUri("G", "#0f172a", "#ffffff")],
+					exchange_logo: makeLogoDataUri("Q", "#111827", "#ffffff")
+				},
+				{
+					symbol: "META",
+					full_name: "NASDAQ:META",
+					description: "Meta Platforms Inc.",
+					exchange: "NASDAQ",
+					listed_exchange: "NASDAQ",
+					type: "stock",
+					pricescale: 100,
+					price: 508.03,
+					volatility: 6.9,
+					logo_urls: [makeLogoDataUri("M", "#7c3aed", "#ffffff")],
+					exchange_logo: makeLogoDataUri("Q", "#111827", "#ffffff")
+				},
+				{
+					symbol: "QQQ",
+					full_name: "NASDAQ:QQQ",
+					description: "Invesco QQQ Trust",
+					exchange: "NASDAQ",
+					listed_exchange: "NASDAQ",
+					type: "etf",
+					pricescale: 100,
+					price: 511.22,
+					volatility: 4.8,
+					logo_urls: [makeLogoDataUri("Q", "#0ea5e9", "#ffffff")],
+					exchange_logo: makeLogoDataUri("Q", "#111827", "#ffffff")
+				},
+				{
+					symbol: "DIA",
+					full_name: "NYSEARCA:DIA",
+					description: "SPDR Dow Jones Industrial Average ETF Trust",
+					exchange: "NYSE Arca",
+					listed_exchange: "NYSE Arca",
+					type: "etf",
+					pricescale: 100,
+					price: 428.76,
+					volatility: 3.9,
+					logo_urls: [makeLogoDataUri("D", "#f97316", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "IWM",
+					full_name: "NYSEARCA:IWM",
+					description: "iShares Russell 2000 ETF",
+					exchange: "NYSE Arca",
+					listed_exchange: "NYSE Arca",
+					type: "etf",
+					pricescale: 100,
+					price: 211.39,
+					volatility: 2.7,
+					logo_urls: [makeLogoDataUri("I", "#14b8a6", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "EURUSD",
+					full_name: "FX:EURUSD",
+					description: "Euro / US Dollar",
+					exchange: "FX",
+					listed_exchange: "FX",
+					type: "stock",
+					pricescale: 100000,
+					price: 1.0834,
+					volatility: 0.0022,
+					logo_urls: [makeLogoDataUri("E", "#1d4ed8", "#ffffff")],
+					exchange_logo: makeLogoDataUri("F", "#111827", "#ffffff")
+				},
+				{
+					symbol: "GBPUSD",
+					full_name: "FX:GBPUSD",
+					description: "British Pound / US Dollar",
+					exchange: "FX",
+					listed_exchange: "FX",
+					type: "stock",
+					pricescale: 100000,
+					price: 1.2718,
+					volatility: 0.0028,
+					logo_urls: [makeLogoDataUri("G", "#7c3aed", "#ffffff")],
+					exchange_logo: makeLogoDataUri("F", "#111827", "#ffffff")
+				},
+				{
+					symbol: "XAUUSD",
+					full_name: "COMEX:XAUUSD",
+					description: "Gold Spot / US Dollar",
+					exchange: "COMEX",
+					listed_exchange: "COMEX",
+					type: "index",
+					pricescale: 100,
+					price: 2318.42,
+					volatility: 12.4,
+					logo_urls: [makeLogoDataUri("G", "#ca8a04", "#111827")],
+					exchange_logo: makeLogoDataUri("C", "#111827", "#ffffff")
+				},
+				{
+					symbol: "CRM",
+					full_name: "NYSE:CRM",
+					description: "Salesforce Inc.",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 274.18,
+					volatility: 3.3,
+					logo_urls: [makeLogoDataUri("C", "#0ea5e9", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "ORCL",
+					full_name: "NYSE:ORCL",
+					description: "Oracle Corporation",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 141.62,
+					volatility: 2.4,
+					logo_urls: [makeLogoDataUri("O", "#ef4444", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "AMD",
+					full_name: "NASDAQ:AMD",
+					description: "Advanced Micro Devices Inc.",
+					exchange: "NASDAQ",
+					listed_exchange: "NASDAQ",
+					type: "stock",
+					pricescale: 100,
+					price: 184.73,
+					volatility: 3.8,
+					logo_urls: [makeLogoDataUri("A", "#dc2626", "#ffffff")],
+					exchange_logo: makeLogoDataUri("Q", "#111827", "#ffffff")
+				},
+				{
+					symbol: "INTC",
+					full_name: "NASDAQ:INTC",
+					description: "Intel Corporation",
+					exchange: "NASDAQ",
+					listed_exchange: "NASDAQ",
+					type: "stock",
+					pricescale: 100,
+					price: 33.14,
+					volatility: 0.9,
+					logo_urls: [makeLogoDataUri("I", "#2563eb", "#ffffff")],
+					exchange_logo: makeLogoDataUri("Q", "#111827", "#ffffff")
+				},
+				{
+					symbol: "QCOM",
+					full_name: "NASDAQ:QCOM",
+					description: "QUALCOMM Incorporated",
+					exchange: "NASDAQ",
+					listed_exchange: "NASDAQ",
+					type: "stock",
+					pricescale: 100,
+					price: 169.21,
+					volatility: 2.5,
+					logo_urls: [makeLogoDataUri("Q", "#1d4ed8", "#ffffff")],
+					exchange_logo: makeLogoDataUri("Q", "#111827", "#ffffff")
+				},
+				{
+					symbol: "AVGO",
+					full_name: "NASDAQ:AVGO",
+					description: "Broadcom Inc.",
+					exchange: "NASDAQ",
+					listed_exchange: "NASDAQ",
+					type: "stock",
+					pricescale: 100,
+					price: 155.47,
+					volatility: 2.9,
+					logo_urls: [makeLogoDataUri("B", "#7c3aed", "#ffffff")],
+					exchange_logo: makeLogoDataUri("Q", "#111827", "#ffffff")
+				},
+				{
+					symbol: "NFLX",
+					full_name: "NASDAQ:NFLX",
+					description: "Netflix Inc.",
+					exchange: "NASDAQ",
+					listed_exchange: "NASDAQ",
+					type: "stock",
+					pricescale: 100,
+					price: 628.54,
+					volatility: 5.6,
+					logo_urls: [makeLogoDataUri("N", "#e11d48", "#ffffff")],
+					exchange_logo: makeLogoDataUri("Q", "#111827", "#ffffff")
+				},
+				{
+					symbol: "UBER",
+					full_name: "NYSE:UBER",
+					description: "Uber Technologies Inc.",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 73.82,
+					volatility: 1.6,
+					logo_urls: [makeLogoDataUri("U", "#111827", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "SHOP",
+					full_name: "NYSE:SHOP",
+					description: "Shopify Inc.",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 64.93,
+					volatility: 1.7,
+					logo_urls: [makeLogoDataUri("S", "#16a34a", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "BAC",
+					full_name: "NYSE:BAC",
+					description: "Bank of America Corporation",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 41.28,
+					volatility: 0.7,
+					logo_urls: [makeLogoDataUri("B", "#0f766e", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "JPM",
+					full_name: "NYSE:JPM",
+					description: "JPMorgan Chase & Co.",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 205.11,
+					volatility: 2.2,
+					logo_urls: [makeLogoDataUri("J", "#1d4ed8", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "WFC",
+					full_name: "NYSE:WFC",
+					description: "Wells Fargo & Company",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 58.64,
+					volatility: 0.9,
+					logo_urls: [makeLogoDataUri("W", "#b45309", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "V",
+					full_name: "NYSE:V",
+					description: "Visa Inc.",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 273.46,
+					volatility: 2.0,
+					logo_urls: [makeLogoDataUri("V", "#0ea5e9", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "MA",
+					full_name: "NYSE:MA",
+					description: "Mastercard Incorporated",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 488.12,
+					volatility: 4.4,
+					logo_urls: [makeLogoDataUri("M", "#f59e0b", "#111827")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "XOM",
+					full_name: "NYSE:XOM",
+					description: "Exxon Mobil Corporation",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 118.37,
+					volatility: 1.1,
+					logo_urls: [makeLogoDataUri("X", "#dc2626", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "CVX",
+					full_name: "NYSE:CVX",
+					description: "Chevron Corporation",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 153.28,
+					volatility: 1.2,
+					logo_urls: [makeLogoDataUri("C", "#f97316", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "KO",
+					full_name: "NYSE:KO",
+					description: "Coca-Cola Company",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 69.42,
+					volatility: 0.5,
+					logo_urls: [makeLogoDataUri("K", "#ef4444", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "PEP",
+					full_name: "NASDAQ:PEP",
+					description: "PepsiCo Inc.",
+					exchange: "NASDAQ",
+					listed_exchange: "NASDAQ",
+					type: "stock",
+					pricescale: 100,
+					price: 176.05,
+					volatility: 0.8,
+					logo_urls: [makeLogoDataUri("P", "#2563eb", "#ffffff")],
+					exchange_logo: makeLogoDataUri("Q", "#111827", "#ffffff")
+				},
+				{
+					symbol: "MCD",
+					full_name: "NYSE:MCD",
+					description: "McDonald's Corporation",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 279.88,
+					volatility: 2.1,
+					logo_urls: [makeLogoDataUri("M", "#facc15", "#111827")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "WMT",
+					full_name: "NYSE:WMT",
+					description: "Walmart Inc.",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 92.75,
+					volatility: 0.9,
+					logo_urls: [makeLogoDataUri("W", "#0ea5e9", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "COST",
+					full_name: "NASDAQ:COST",
+					description: "Costco Wholesale Corporation",
+					exchange: "NASDAQ",
+					listed_exchange: "NASDAQ",
+					type: "stock",
+					pricescale: 100,
+					price: 742.16,
+					volatility: 5.4,
+					logo_urls: [makeLogoDataUri("C", "#dc2626", "#ffffff")],
+					exchange_logo: makeLogoDataUri("Q", "#111827", "#ffffff")
+				},
+				{
+					symbol: "HD",
+					full_name: "NYSE:HD",
+					description: "Home Depot Inc.",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 353.47,
+					volatility: 3.0,
+					logo_urls: [makeLogoDataUri("H", "#f97316", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "UNH",
+					full_name: "NYSE:UNH",
+					description: "UnitedHealth Group Incorporated",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 505.19,
+					volatility: 4.8,
+					logo_urls: [makeLogoDataUri("U", "#2563eb", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "PFE",
+					full_name: "NYSE:PFE",
+					description: "Pfizer Inc.",
+					exchange: "NYSE",
+					listed_exchange: "NYSE",
+					type: "stock",
+					pricescale: 100,
+					price: 28.14,
+					volatility: 0.4,
+					logo_urls: [makeLogoDataUri("P", "#0f766e", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "SPY",
+					full_name: "NYSEARCA:SPY",
+					description: "SPDR S&P 500 ETF Trust",
+					exchange: "NYSE Arca",
+					listed_exchange: "NYSE Arca",
+					type: "etf",
+					pricescale: 100,
+					price: 543.82,
+					volatility: 4.5,
+					logo_urls: [makeLogoDataUri("S", "#1d4ed8", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "VOO",
+					full_name: "NYSEARCA:VOO",
+					description: "Vanguard S&P 500 ETF",
+					exchange: "NYSE Arca",
+					listed_exchange: "NYSE Arca",
+					type: "etf",
+					pricescale: 100,
+					price: 506.38,
+					volatility: 4.1,
+					logo_urls: [makeLogoDataUri("V", "#0f766e", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "XLF",
+					full_name: "NYSEARCA:XLF",
+					description: "Financial Select Sector SPDR Fund",
+					exchange: "NYSE Arca",
+					listed_exchange: "NYSE Arca",
+					type: "etf",
+					pricescale: 100,
+					price: 42.16,
+					volatility: 0.7,
+					logo_urls: [makeLogoDataUri("X", "#0ea5e9", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "XLK",
+					full_name: "NYSEARCA:XLK",
+					description: "Technology Select Sector SPDR Fund",
+					exchange: "NYSE Arca",
+					listed_exchange: "NYSE Arca",
+					type: "etf",
+					pricescale: 100,
+					price: 233.78,
+					volatility: 1.9,
+					logo_urls: [makeLogoDataUri("X", "#7c3aed", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "GLD",
+					full_name: "NYSEARCA:GLD",
+					description: "SPDR Gold Shares",
+					exchange: "NYSE Arca",
+					listed_exchange: "NYSE Arca",
+					type: "etf",
+					pricescale: 100,
+					price: 221.14,
+					volatility: 1.5,
+					logo_urls: [makeLogoDataUri("G", "#ca8a04", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				},
+				{
+					symbol: "SLV",
+					full_name: "NYSEARCA:SLV",
+					description: "iShares Silver Trust",
+					exchange: "NYSE Arca",
+					listed_exchange: "NYSE Arca",
+					type: "etf",
+					pricescale: 100,
+					price: 27.83,
+					volatility: 0.5,
+					logo_urls: [makeLogoDataUri("S", "#94a3b8", "#ffffff")],
+					exchange_logo: makeLogoDataUri("N", "#1f2937", "#ffffff")
+				}
+			];
+
+			var watchlistItems = [
+				"NYSEARCA:EWY",
+				"NYSEARCA:EEM",
+				"SP:SPX",
+				"NASDAQ:NDX",
+				"NASDAQ:AAPL",
+				"NASDAQ:MSFT",
+				"NASDAQ:NVDA",
+				"BINANCE:BTCUSDT",
+				"BINANCE:ETHUSDT",
+				"BINANCE:SOLUSDT",
+				"BINANCE:XRPUSDT",
+				"NASDAQ:TSLA",
+				"NASDAQ:AMZN",
+				"NASDAQ:GOOGL",
+				"NASDAQ:META",
+				"NASDAQ:QQQ",
+				"NYSEARCA:DIA",
+				"NYSEARCA:IWM",
+				"FX:EURUSD",
+				"FX:GBPUSD",
+				"COMEX:XAUUSD",
+				"NYSE:CRM",
+				"NYSE:ORCL",
+				"NASDAQ:AMD",
+				"NASDAQ:INTC",
+				"NASDAQ:QCOM",
+				"NASDAQ:AVGO",
+				"NASDAQ:NFLX",
+				"NYSE:UBER",
+				"NYSE:SHOP",
+				"NYSE:BAC",
+				"NYSE:JPM",
+				"NYSE:WFC",
+				"NYSE:V",
+				"NYSE:MA",
+				"NYSE:XOM",
+				"NYSE:CVX",
+				"NYSE:KO",
+				"NASDAQ:PEP",
+				"NYSE:MCD",
+				"NYSE:WMT",
+				"NASDAQ:COST",
+				"NYSE:HD",
+				"NYSE:UNH",
+				"NYSE:PFE",
+				"NYSEARCA:SPY",
+				"NYSEARCA:VOO",
+				"NYSEARCA:XLF",
+				"NYSEARCA:XLK",
+				"NYSEARCA:GLD",
+				"NYSEARCA:SLV"
+			];
+			var watchlistSearchQuery = "";
+			var watchlistSearchOpen = false;
+			var watchlistDragState = {
+				draggedSymbol: null,
+				suppressClickUntil: 0,
+				pendingSymbol: null,
+				startY: 0,
+				active: false,
+				targetSymbol: null
+			};
+
+			function getSymbolDefinition(symbolName) {
+				var normalized = (symbolName || "").toUpperCase();
+				for (var i = 0; i < symbolCatalog.length; i += 1) {
+					var item = symbolCatalog[i];
+					if (item.symbol === normalized || item.full_name === normalized) {
+						return item;
+					}
+				}
+				return symbolCatalog[0];
+			}
+
+			function buildResolvedSymbol(definition) {
+				return {
+					ticker: definition.full_name,
+					name: definition.symbol,
+					description: definition.description,
+					type: definition.type,
+					session: "24x7",
+					timezone: "Asia/Shanghai",
+					exchange: definition.exchange,
+					listed_exchange: definition.listed_exchange,
+					minmov: 1,
+					pricescale: definition.pricescale,
+					has_intraday: true,
+					has_daily: true,
+					has_weekly_and_monthly: true,
+					supported_resolutions: ["5", "15", "30", "60", "240", "1D", "1W", "1M"],
+					volume_precision: 2,
+					data_status: "streaming",
+					format: "price",
+					logo_urls: definition.logo_urls,
+					exchange_logo: definition.exchange_logo
+				};
+			}
+
+			function buildMockBars(definition, resolution, periodParams) {
+				periodParams = periodParams || {};
+				var bars = [];
+				var countBack = Math.max(periodParams.countBack || 300, 1200);
+				var stepSeconds = resolution === "1D" ? 86400 : resolution === "1W" ? 604800 : resolution === "1M" ? 2592000 : parseInt(resolution, 10) * 60;
+				var basePrice = definition.price;
+				var endTime = Number.isFinite(periodParams.to) ? periodParams.to : Math.floor(Date.now() / 1000);
+				var cursor = endTime - countBack * stepSeconds;
+				var i;
+
+				function lerp(a, b, t) {
+					return a + (b - a) * t;
+				}
+
+				function smoothStep(t) {
+					var clamped = Math.max(0, Math.min(1, t));
+					return clamped * clamped * (3 - 2 * clamped);
+				}
+
+					function regimeMultiplier(progress) {
+						if (progress < 0.55) {
+							return 1 + Math.sin(progress * 24) * 0.08;
+						}
+						if (progress < 0.63) {
+							return lerp(1, 20, smoothStep((progress - 0.55) / 0.08));
+						}
+						if (progress < 0.75) {
+							return lerp(20, 4, smoothStep((progress - 0.63) / 0.12));
+						}
+						if (progress < 0.85) {
+							return lerp(4, 40, smoothStep((progress - 0.75) / 0.10));
+						}
+						if (progress < 0.93) {
+							return lerp(40, 3.2, smoothStep((progress - 0.85) / 0.08));
+						}
+						return lerp(3.2, 28, smoothStep((progress - 0.93) / 0.07));
+					}
+
+				function seededNoise(n) {
+					var x = Math.sin(n * 12.9898 + definition.price * 0.01) * 43758.5453;
+					return x - Math.floor(x);
+				}
+
+				for (i = 0; i < countBack; i += 1) {
+					var progress = countBack > 1 ? i / (countBack - 1) : 0;
+					var multiplier = regimeMultiplier(progress);
+						var localVolBoost = progress < 0.55 ? 1.5 : progress < 0.63 ? 5.5 : progress < 0.75 ? 7.5 : progress < 0.85 ? 9.5 : progress < 0.93 ? 12.5 : 7.5;
+					var cycle = Math.sin(progress * 80) * definition.volatility * localVolBoost;
+					var shock = (seededNoise(i) - 0.5) * definition.volatility * localVolBoost * 3.2;
+					var breakoutKick = i % 29 === 0 ? definition.volatility * localVolBoost * 2.5 : 0;
+					var liquidationWick = i % 31 === 0 ? -definition.volatility * localVolBoost * 2.2 : 0;
+					var close = Math.max(1, basePrice * multiplier + cycle + shock + breakoutKick + liquidationWick);
+					var open = close + Math.sin(i / 1.9) * definition.volatility * localVolBoost * 0.9 + (seededNoise(i + 7) - 0.5) * definition.volatility * localVolBoost * 1.7;
+					var high = Math.max(open, close) + definition.volatility * (1.6 + seededNoise(i + 3) * localVolBoost * 2.4);
+					var low = Math.min(open, close) - definition.volatility * (1.6 + seededNoise(i + 5) * localVolBoost * 2.7);
+						var volumeBase = progress < 0.55 ? 650000 : progress < 0.63 ? 3200000 : progress < 0.75 ? 4800000 : progress < 0.85 ? 5600000 : progress < 0.93 ? 6800000 : 3200000;
+					bars.push({
+						time: cursor * 1000,
+						open: Number(open.toFixed(2)),
+						high: Number(high.toFixed(2)),
+						low: Number(low.toFixed(2)),
+						close: Number(close.toFixed(2)),
+						volume: Math.round(volumeBase + (i % 17) * 90000 + seededNoise(i + 11) * volumeBase * 1.6)
+					});
+					cursor += stepSeconds;
+				}
+				return bars;
+			}
+
+			function calculateASRVCFromBars(bars, settings) {
+				if (!bars || bars.length < 400) {
+					return null;
+				}
+
+				function sma(values, len, index) {
+					if (index < len - 1) {
+						return NaN;
+					}
+					var sum = 0;
+					var i;
+					for (i = index - len + 1; i <= index; i += 1) {
+						sum += values[i];
+					}
+					return sum / len;
+				}
+
+				function emaSeries(values, len) {
+					var result = new Array(values.length);
+					var alpha = 2 / (len + 1);
+					var i;
+					for (i = 0; i < values.length; i += 1) {
+						if (!Number.isFinite(values[i])) {
+							result[i] = i > 0 ? result[i - 1] : NaN;
+						} else if (i === 0 || !Number.isFinite(result[i - 1])) {
+							result[i] = values[i];
+						} else {
+							result[i] = values[i] * alpha + result[i - 1] * (1 - alpha);
+						}
+					}
+					return result;
+				}
+
+				function stdev(values, len, index) {
+					if (index < len - 1) {
+						return NaN;
+					}
+					var mean = sma(values, len, index);
+					var sum = 0;
+					var i;
+					for (i = index - len + 1; i <= index; i += 1) {
+						sum += Math.pow(values[i] - mean, 2);
+					}
+					return Math.sqrt(sum / len);
+				}
+
+				function highest(values, len, index) {
+					var start = Math.max(0, index - len + 1);
+					var maxValue = -Infinity;
+					var i;
+					for (i = start; i <= index; i += 1) {
+						if (values[i] > maxValue) {
+							maxValue = values[i];
+						}
+					}
+					return maxValue;
+				}
+
+				function nearestRankPercentile(values, len, percentile, index) {
+					var start = Math.max(0, index - len + 1);
+					var slice = values.slice(start, index + 1).filter(function(value) {
+						return Number.isFinite(value);
+					});
+					if (!slice.length) {
+						return NaN;
+					}
+					slice.sort(function(a, b) { return a - b; });
+					var rankIndex = Math.ceil((percentile / 100) * slice.length) - 1;
+					return slice[Math.max(0, Math.min(slice.length - 1, rankIndex))];
+				}
+
+				function getLevel(price, os, lk, mid, uk, ob) {
+					if (!(Number.isFinite(price) && Number.isFinite(os) && Number.isFinite(lk) && Number.isFinite(mid) && Number.isFinite(uk) && Number.isFinite(ob))) {
+						return 0;
+					}
+					return price > ob ? 3 : price > uk ? 2 : price > mid ? 1 : price > lk ? 0 : price > os ? -1 : -2;
+				}
+
+				var asrLength = settings.asr_length;
+				var volatilityLength = settings.volatility_length;
+				var fastMode = settings.fast_mode;
+				var bandMultiplier = settings.band_multiplier;
+				var candleAlphaM = settings.candle_alpha_m;
+				var extremeMult = settings.extreme_mult;
+				var percentileLk = settings.percentile_lk;
+
+				var opens = bars.map(function(bar) { return bar.open; });
+				var highs = bars.map(function(bar) { return bar.high; });
+				var lows = bars.map(function(bar) { return bar.low; });
+				var closes = bars.map(function(bar) { return bar.close; });
+				var volumes = bars.map(function(bar) { return bar.volume; });
+				var times = bars.map(function(bar) { return bar.time; });
+				var length = bars.length;
+
+				var avgHigh = new Array(length);
+				var avgLow = new Array(length);
+				var trueRange = new Array(length);
+				var longAtrBase;
+				var atr14Base;
+				var atrMa = new Array(length);
+				var normalizedVolatility = new Array(length);
+				var volatilityRatio = new Array(length);
+				var smoothedVolatility = new Array(length);
+				var priceLevel = new Array(length);
+				var baseChannelWidth = new Array(length);
+				var upperKeyBase = new Array(length);
+				var lowerKeyBase = new Array(length);
+				var middleBase = new Array(length);
+				var upperSecondaryBase = new Array(length);
+				var lowerSecondaryBase = new Array(length);
+				var upperPierce = new Array(length);
+				var lowerPierce = new Array(length);
+				var overboughtBase = new Array(length);
+				var oversoldBase = new Array(length);
+				var realPrice = new Array(length);
+				var realDeviation = new Array(length);
+				var rawRisk = new Array(length);
+				var i;
+
+				for (i = 0; i < length; i += 1) {
+					avgHigh[i] = sma(highs, asrLength, i);
+					avgLow[i] = sma(lows, asrLength, i);
+					var prevClose = i > 0 ? closes[i - 1] : closes[i];
+					trueRange[i] = Math.max(highs[i] - lows[i], Math.abs(highs[i] - prevClose), Math.abs(lows[i] - prevClose));
+				}
+
+				longAtrBase = emaSeries(trueRange, volatilityLength);
+				atr14Base = emaSeries(trueRange, 14);
+
+				for (i = 0; i < length; i += 1) {
+					atrMa[i] = sma(longAtrBase, volatilityLength, i);
+					normalizedVolatility[i] = longAtrBase[i] / ((atrMa[i] || 0) + 1e-6);
+				}
+
+				for (i = 0; i < length; i += 1) {
+					var volatilityStd = stdev(normalizedVolatility, volatilityLength, i);
+					var volatilityMean = Math.max(sma(normalizedVolatility, volatilityLength, i), 0.001);
+					volatilityRatio[i] = volatilityStd / volatilityMean;
+					smoothedVolatility[i] = sma(volatilityRatio, 50, i);
+					priceLevel[i] = sma(closes, asrLength, i);
+					var dynamicMultiplier = Math.max(1.6, Math.min(2.2 * (1 + smoothedVolatility[i] * 0.4), 4.0));
+					baseChannelWidth[i] = priceLevel[i] * 0.0702 * dynamicMultiplier;
+					upperKeyBase[i] = avgHigh[i] + baseChannelWidth[i] * 0.65;
+					lowerKeyBase[i] = avgLow[i] - baseChannelWidth[i] * 0.65;
+				}
+
+				var upperKey = emaSeries(upperKeyBase, fastMode ? 2 : 5);
+				var lowerKey = emaSeries(lowerKeyBase, fastMode ? 2 : 5);
+				for (i = 0; i < length; i += 1) {
+					middleBase[i] = (upperKey[i] + lowerKey[i]) / 2;
+				}
+				var middleLine = emaSeries(middleBase, fastMode ? 1 : 3);
+				for (i = 0; i < length; i += 1) {
+					upperSecondaryBase[i] = (upperKey[i] + middleLine[i]) / 2;
+					lowerSecondaryBase[i] = (lowerKey[i] + middleLine[i]) / 2;
+				}
+				var upperSecondary = emaSeries(upperSecondaryBase, fastMode ? 1 : 3);
+				var lowerSecondary = emaSeries(lowerSecondaryBase, fastMode ? 1 : 3);
+				var extremeAtrSmooth = emaSeries(atr14Base, 5);
+
+				for (i = 0; i < length; i += 1) {
+					upperPierce[i] = Math.max(highs[i] - upperKey[i], 0);
+					lowerPierce[i] = Math.max(lowerKey[i] - lows[i], 0);
+					var channelRange = upperKey[i] - lowerKey[i];
+					var maxUpperPierce = highest(upperPierce, percentileLk, i);
+					var maxLowerPierce = highest(lowerPierce, percentileLk, i);
+					var volatilityWeight = 1 + smoothedVolatility[i];
+					overboughtBase[i] = upperKey[i] + (channelRange * 0.25 * volatilityWeight + extremeAtrSmooth[i] * 0.3 + maxUpperPierce * 0.18) * extremeMult;
+					oversoldBase[i] = lowerKey[i] - (channelRange * 0.25 * volatilityWeight + extremeAtrSmooth[i] * 0.3 + maxLowerPierce * 0.18) * extremeMult;
+				}
+
+				var overboughtLine = emaSeries(overboughtBase, 3);
+				var oversoldLine = emaSeries(oversoldBase, 3);
+				var startTime = times[0];
+
+				for (i = 0; i < length; i += 1) {
+					var yearsElapsed = (times[i] - startTime) / 31536000000;
+					realPrice[i] = closes[i] / Math.pow(1.08, yearsElapsed);
+					realDeviation[i] = realPrice[i] - sma(realPrice, 374, i);
+				}
+
+				for (i = 0; i < length; i += 1) {
+					var currentLevel = getLevel(closes[i], oversoldLine[i], lowerKey[i], middleLine[i], upperKey[i], overboughtLine[i]);
+					var pastLevel = i >= 10 ? getLevel(closes[i - 10], oversoldLine[i - 10], lowerKey[i - 10], middleLine[i - 10], upperKey[i - 10], overboughtLine[i - 10]) : currentLevel;
+					var dim1Score = 0.5;
+					if (currentLevel > 0) {
+						dim1Score = 0.5 + (Math.pow(2.5, currentLevel) - 1) / 29.25;
+					} else if (currentLevel < 0) {
+						dim1Score = 0.5 - (Math.pow(2.5, Math.abs(currentLevel)) - 1) / 29.25;
+					}
+					var crossCount10 = currentLevel - pastLevel;
+					var dim2Score = 0.5;
+					if (Math.abs(crossCount10) >= 2) {
+						dim2Score = 0.5 + (crossCount10 / 2) * 0.5;
+					}
+					dim2Score = Math.max(0, Math.min(1, dim2Score));
+					var longZ = realDeviation[i] / (stdev(realDeviation, 374, i) + 1e-6);
+					var dim3Score = 1 / (1 + Math.exp(-0.6 * longZ));
+					var combinedRisk = dim1Score * 0.15 + dim2Score * 0.20 + dim3Score * 0.65;
+					var deviation = combinedRisk - 0.5;
+					var sign = deviation > 0 ? 1 : deviation < 0 ? -1 : 0;
+					var powerStretched = 0.5 + sign * Math.pow(Math.abs(deviation) * 2, 0.8) * 0.75;
+					rawRisk[i] = Math.max(0.01, Math.min(0.99, powerStretched));
+				}
+
+				var averageNormalized = emaSeries(rawRisk, 5);
+				var lastIndex = length - 1;
+				function suggestionForRisk(riskValue) {
+					if (riskValue <= 0.05) {
+						return "梭哈买入";
+					}
+					if (riskValue <= 0.15) {
+						return "大力定投买入";
+					}
+					if (riskValue <= 0.35) {
+						return "定投买入";
+					}
+					if (riskValue <= 0.65) {
+						return "不要乱动";
+					}
+					if (riskValue <= 0.85) {
+						return "定投卖出";
+					}
+					if (riskValue <= 0.95) {
+						return "大力定投卖出";
+					}
+					return "清仓离场";
+				}
+
+				var points = new Array(length);
+				for (i = 0; i < length; i += 1) {
+					var volumePercentile = nearestRankPercentile(volumes, 200, 90, i);
+					var volumeStrength = Math.max(0, Math.min(volumes[i] / ((volumePercentile || volumes[i]) + 1), 1));
+					var colorAlphaVal = Math.round((1 - volumeStrength * candleAlphaM) * 100);
+					points[i] = {
+						time: times[i],
+						risk: averageNormalized[i],
+						riskPct: Math.round(averageNormalized[i] * 100),
+						widthPct: ((upperKey[i] - lowerKey[i]) / (middleLine[i] + 1e-6)) * 100,
+						realPrice: realPrice[i],
+						suggestion: suggestionForRisk(averageNormalized[i]),
+						riskColor: getASRVCRiskColor(averageNormalized[i]),
+						alpha: colorAlphaVal
+					};
+				}
+
+				return {
+					points: points,
+					latest: points[lastIndex]
+				};
+			}
+
+			function createMockDatafeed() {
+				return {
+					onReady: function(callback) {
+						setTimeout(function() {
+							callback({
+								supported_resolutions: ["5", "15", "30", "60", "240", "1D", "1W", "1M"],
+								supports_marks: false,
+								supports_timescale_marks: false,
+								supports_time: true,
+								exchanges: [
+									{ value: "", name: "All Exchanges", desc: "" },
+									{ value: "NASDAQ", name: "NASDAQ", desc: "Stocks" },
+									{ value: "NYSE Arca", name: "NYSE Arca", desc: "ETFs" },
+									{ value: "BINANCE", name: "BINANCE", desc: "Crypto" }
+								],
+								symbol_types: [
+									{ name: "All", value: "" },
+									{ name: "Stock", value: "stock" },
+									{ name: "ETF", value: "etf" },
+									{ name: "Index", value: "index" },
+									{ name: "Crypto", value: "crypto" }
+								]
+							});
+						}, 0);
+					},
+					searchSymbols: function(userInput, exchange, symbolType, onResultReadyCallback) {
+						var query = (userInput || "").toUpperCase();
+						var result = symbolCatalog.filter(function(item) {
+							var matchesQuery = !query || item.symbol.indexOf(query) !== -1 || item.description.toUpperCase().indexOf(query) !== -1;
+							var matchesExchange = !exchange || item.exchange === exchange;
+							var matchesType = !symbolType || item.type === symbolType;
+							return matchesQuery && matchesExchange && matchesType;
+						}).map(function(item) {
+							return {
+								symbol: item.symbol,
+								full_name: item.full_name,
+								description: item.description,
+								exchange: item.exchange,
+								ticker: item.full_name,
+								type: item.type,
+								logo_urls: item.logo_urls,
+								exchange_logo: item.exchange_logo
+							};
+						});
+						onResultReadyCallback(result);
+					},
+					resolveSymbol: function(symbolName, onSymbolResolvedCallback, onResolveErrorCallback) {
+						var definition = getSymbolDefinition(symbolName);
+						if (!definition) {
+							onResolveErrorCallback("unknown_symbol");
+							return;
+						}
+						setTimeout(function() {
+							onSymbolResolvedCallback(buildResolvedSymbol(definition));
+						}, 0);
+					},
+					getBars: function(symbolInfo, resolution, periodParams, onHistoryCallback, onErrorCallback) {
+						try {
+							var definition = getSymbolDefinition(symbolInfo.name || symbolInfo.ticker);
+							var bars = buildMockBars(definition, resolution, periodParams);
+							onHistoryCallback(bars, { noData: false });
+						} catch (error) {
+							onErrorCallback(error);
+						}
+					},
+					subscribeBars: function(symbolInfo, resolution, onRealtimeCallback, subscriberUID) {
+						var definition = getSymbolDefinition(symbolInfo.name || symbolInfo.ticker);
+						var tick = 0;
+						var stepSeconds = resolution === "1D" ? 86400 : resolution === "1W" ? 604800 : resolution === "1M" ? 2592000 : parseInt(resolution, 10) * 60;
+						var intervalId = window.setInterval(function() {
+							tick += 1;
+							var stage = tick % 48;
+							var regime = stage < 18 ? 1.2 : stage < 24 ? 4.5 : stage < 34 ? 2.6 : 7.8;
+							var base = definition.price * (1 + Math.sin(tick / 7.2) * 0.04) + Math.sin(tick / 1.35) * definition.volatility * regime * 2.4;
+							var chaos = Math.sin(tick * 1.37) * definition.volatility * regime * 2.1 + Math.cos(tick * 0.41) * definition.volatility * regime * 1.8;
+							onRealtimeCallback({
+								time: (Math.floor(Date.now() / 1000 / stepSeconds) * stepSeconds) * 1000,
+								open: Number((base - definition.volatility * regime * 0.8 + chaos * 0.25).toFixed(2)),
+								high: Number((base + definition.volatility * regime * (2.2 + Math.abs(Math.sin(tick))) + Math.max(0, chaos)).toFixed(2)),
+								low: Number((base - definition.volatility * regime * (2.6 + Math.abs(Math.cos(tick))) - Math.max(0, chaos)).toFixed(2)),
+								close: Number((base + chaos).toFixed(2)),
+								volume: 950000 + tick * 1200 + Math.round(Math.abs(Math.sin(tick * 0.73)) * 4200000 * regime)
+							});
+						}, 3000);
+						window.__tvSubscriptions = window.__tvSubscriptions || {};
+						window.__tvSubscriptions[subscriberUID] = intervalId;
+					},
+					unsubscribeBars: function(subscriberUID) {
+						if (window.__tvSubscriptions && window.__tvSubscriptions[subscriberUID]) {
+							window.clearInterval(window.__tvSubscriptions[subscriberUID]);
+							delete window.__tvSubscriptions[subscriberUID];
+						}
+					},
+					getServerTime: function(callback) {
+						callback(Math.floor(Date.now() / 1000));
+					}
+				};
+			}
+
+			function createMockNews() {
+				var now = Date.now();
+				return [
+					{
+						title: "South Korea ETF steadies after a volatile session",
+						source: "Mock Desk",
+						published: now - 1000 * 60 * 25,
+						shortDescription: "A placeholder story for the shell prototype. Replace with a real news feed later."
+					},
+					{
+						title: "Macro sentiment lifts Asia-linked risk assets",
+						source: "Mock Desk",
+						published: now - 1000 * 60 * 80,
+						shortDescription: "Used to validate the right-side News panel and scrolling behavior."
+					},
+					{
+						title: "Watchlist and details widgets are running on mock data",
+						source: "Mock Desk",
+						published: now - 1000 * 60 * 180,
+						shortDescription: "This item exists only so we can verify the shell layout before wiring production APIs."
+					}
+				];
+			}
+
+			function renderASRVCDashboard(metrics) {
+				var root = document.getElementById("asrvc-dashboard");
+				if (!root) {
+					return;
+				}
+				if (!metrics) {
+					root.classList.add("is-hidden");
+					return;
+				}
+				root.classList.remove("is-hidden");
+				root.innerHTML =
+					'<div class="asrvc-dash-title">ASRVC Dashboard</div>' +
+					'<div class="asrvc-dash-grid">' +
+						'<div class="asrvc-dash-label">综合风险</div>' +
+						'<div class="asrvc-dash-value is-strong" style="color:' + metrics.riskColor + ';">' + metrics.riskPct + '%</div>' +
+						'<div class="asrvc-dash-label">通道宽度</div>' +
+						'<div class="asrvc-dash-value" style="color:#FBC02D;">' + metrics.widthPct.toFixed(2) + '%</div>' +
+						'<div class="asrvc-dash-label">战术建议</div>' +
+						'<div class="asrvc-dash-value" style="color:' + metrics.riskColor + ';">' + metrics.suggestion + '</div>' +
+						'<div class="asrvc-dash-label">实际价格</div>' +
+						'<div class="asrvc-dash-value" style="color:#00BCD4;">' + metrics.realPrice.toFixed(2) + '</div>' +
+					'</div>';
+			}
+
+			function hasASRVCStudy(widget) {
+				try {
+					return widget.activeChart().getAllStudies().some(function(study) {
+						var name = (study.name || "").toUpperCase();
+						return name.indexOf("ASRVC") !== -1;
+					});
+				} catch (error) {
+					return false;
+				}
+			}
+
+			function findASRVCPointByTime(calculation, timeSeconds) {
+				if (!calculation || !calculation.points || !calculation.points.length || !Number.isFinite(timeSeconds)) {
+					return calculation ? calculation.latest : null;
+				}
+				var targetTime = timeSeconds * 1000;
+				var bestPoint = calculation.latest;
+				var bestDistance = Infinity;
+				var i;
+				for (i = 0; i < calculation.points.length; i += 1) {
+					var point = calculation.points[i];
+					var distance = Math.abs(point.time - targetTime);
+					if (distance < bestDistance) {
+						bestDistance = distance;
+						bestPoint = point;
+					}
+				}
+				return bestPoint;
+			}
+
+			function updateASRVCDashboard(widget, hoveredTimeSeconds) {
+				try {
+					if (!hasASRVCStudy(widget)) {
+						renderASRVCDashboard(null);
+						return;
+					}
+					var chart = widget.activeChart();
+					var symbol = chart.symbol();
+					var resolution = chart.resolution();
+					var definition = getSymbolDefinition(symbol);
+					var bars = buildMockBars(definition, resolution, { countBack: 1200, to: Math.floor(Date.now() / 1000) });
+					var calculation = calculateASRVCFromBars(bars, {
+						asr_length: 100,
+						volatility_length: 100,
+						fast_mode: true,
+						band_multiplier: 0.3,
+						candle_alpha_m: 0.7,
+						extreme_mult: 1.5,
+						percentile_lk: 500
+					});
+					renderASRVCDashboard(findASRVCPointByTime(calculation, hoveredTimeSeconds));
+				} catch (error) {
+					appendDebugLog("ASRVC dashboard error: " + String(error && error.message || error));
+				}
+			}
+
+			function formatNumber(value, digits) {
+				return Number(value).toLocaleString("en-US", {
+					minimumFractionDigits: digits,
+					maximumFractionDigits: digits
+				});
+			}
+
+			function buildWatchlistSnapshot() {
+				return symbolCatalog.map(function(item, index) {
+					var multiplier = index % 2 === 0 ? 1 : -1;
+					var change = item.volatility * (0.42 + (index % 5) * 0.18) * multiplier;
+					var percent = item.price ? (change / item.price) * 100 : 0;
+					return {
+						key: item.full_name,
+						symbol: item.symbol,
+						full_name: item.full_name,
+						description: item.description,
+						last: item.price,
+						change: change,
+						changePercent: percent,
+						logo: item.logo_urls && item.logo_urls[0] ? item.logo_urls[0] : "",
+						dataMode: item.type === "crypto" ? "R" : index % 3 === 0 ? "R" : "D"
+					};
+				});
+			}
+
+			function getWatchlistBody() {
+				return document.getElementById("watchlist-body");
+			}
+
+			function getSearchPanel() {
+				return document.getElementById("watchlist-search-panel");
+			}
+
+			function getTableHeader() {
+				return document.querySelector(".watchlist-table-header");
+			}
+
+			function setSearchMode(isOpen) {
+				watchlistSearchOpen = isOpen;
+				var body = getWatchlistBody();
+				var header = getTableHeader();
+				var panel = getSearchPanel();
+				if (!body || !header || !panel) {
+					return;
+				}
+				body.classList.toggle("is-hidden", isOpen);
+				header.classList.toggle("is-hidden", isOpen);
+				panel.classList.toggle("is-hidden", !isOpen);
+				if (isOpen) {
+					renderWatchlistSearch();
+					var input = document.getElementById("watchlist-search-input");
+					if (input) {
+						input.value = watchlistSearchQuery;
+						window.setTimeout(function() {
+							input.focus();
+							input.select();
+						}, 0);
+					}
+				}
+			}
+
+			function renderWatchlistSearch() {
+				var resultsRoot = document.getElementById("watchlist-search-results");
+				if (!resultsRoot) {
+					return;
+				}
+				var query = watchlistSearchQuery.trim().toUpperCase();
+				var results = symbolCatalog.filter(function(item) {
+					if (!query) {
+						return true;
+					}
+					return item.symbol.indexOf(query) !== -1 ||
+						item.full_name.indexOf(query) !== -1 ||
+						item.description.toUpperCase().indexOf(query) !== -1;
+				});
+				if (!results.length) {
+					resultsRoot.innerHTML = '<div class="watchlist-search-empty">没有找到匹配的商品代码</div>';
+					return;
+				}
+				resultsRoot.innerHTML = results.map(function(item) {
+					var alreadyAdded = watchlistItems.indexOf(item.full_name) !== -1;
+					return (
+						'<div class="watchlist-search-row">' +
+							'<div class="watchlist-search-meta">' +
+								'<div class="watchlist-search-symbol">' + item.symbol + '</div>' +
+								'<div class="watchlist-search-desc">' + item.description + ' · ' + item.exchange + '</div>' +
+							'</div>' +
+							'<button class="watchlist-search-add' + (alreadyAdded ? ' is-added' : '') + '" type="button" data-symbol="' + item.full_name + '" ' + (alreadyAdded ? 'disabled' : '') + ' aria-label="Add symbol">' +
+								'<svg viewBox="0 0 28 28" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M7 13h6V7h2v6h6v2h-6v6h-2v-6H7z"></path></svg>' +
+							'</button>' +
+						'</div>'
+					);
+				}).join("");
+			}
+
+			function addSymbolToWatchlist(fullName) {
+				if (watchlistItems.indexOf(fullName) !== -1) {
+					return;
+				}
+				watchlistItems.push(fullName);
+			}
+
+			function removeSymbolFromWatchlist(fullName) {
+				var index = watchlistItems.indexOf(fullName);
+				if (index === -1) {
+					return;
+				}
+				watchlistItems.splice(index, 1);
+			}
+
+			function moveWatchlistItem(draggedSymbol, targetSymbol) {
+				if (!draggedSymbol || !targetSymbol || draggedSymbol === targetSymbol) {
+					return;
+				}
+				var fromIndex = watchlistItems.indexOf(draggedSymbol);
+				var toIndex = watchlistItems.indexOf(targetSymbol);
+				if (fromIndex === -1 || toIndex === -1) {
+					return;
+				}
+				var moved = watchlistItems.splice(fromIndex, 1)[0];
+				if (fromIndex < toIndex) {
+					toIndex -= 1;
+				}
+				watchlistItems.splice(toIndex, 0, moved);
+			}
+
+			function renderWatchlist(activeSymbol) {
+				var root = document.getElementById("watchlist-body");
+				if (!root) {
+					return;
+				}
+				var snapshot = buildWatchlistSnapshot();
+				var map = {};
+				snapshot.forEach(function(item) {
+					map[item.full_name] = item;
+				});
+				var html = watchlistItems.map(function(key) {
+					var item = map[key];
+					if (!item) {
+						return "";
+					}
+					var isActive = item.full_name === activeSymbol || item.symbol === activeSymbol;
+					var changeClass = item.change >= 0 ? "plus" : "minus";
+					return (
+						'<button class="watchlist-row is-reorderable' + (isActive ? " is-active" : "") + '" data-symbol="' + item.full_name + '">' +
+							'<span class="watchlist-symbol-cell">' +
+								'<span class="watchlist-symbol-text">' + item.symbol + '</span>' +
+							"</span>" +
+							'<span class="watchlist-number ' + changeClass + '">' + formatNumber(item.last, item.last >= 1000 ? 2 : 2) + "</span>" +
+							'<span class="watchlist-number ' + changeClass + '">' + (item.change >= 0 ? "+" : "") + formatNumber(item.change, 2) + "</span>" +
+							'<span class="watchlist-number ' + changeClass + '">' + (item.changePercent >= 0 ? "+" : "") + formatNumber(item.changePercent, 2) + "%</span>" +
+							'<span class="watchlist-row-remove" data-remove-symbol="' + item.full_name + '" aria-label="Remove symbol" role="button">' +
+								'<svg viewBox="0 0 18 18" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 4h3v1h-1.04l-.88 9.64a1.5 1.5 0 0 1-1.5 1.36H6.42a1.5 1.5 0 0 1-1.5-1.36L4.05 5H3V4h3v-.5C6 2.67 6.67 2 7.5 2h3c.83 0 1.5.67 1.5 1.5V4ZM7.5 3a.5.5 0 0 0-.5.5V4h4v-.5a.5.5 0 0 0-.5-.5h-3Z"></path></svg>' +
+							'</span>' +
+						"</button>"
+					);
+				}).join("");
+				root.innerHTML = html;
+			}
+
+			function clearWatchlistDragClasses() {
+				var rows = document.querySelectorAll(".watchlist-row.is-dragging, .watchlist-row.drag-target");
+				rows.forEach(function(item) {
+					item.classList.remove("is-dragging");
+					item.classList.remove("drag-target");
+				});
+			}
+
+			function finishWatchlistDrag() {
+				if (watchlistDragState.active && watchlistDragState.draggedSymbol && watchlistDragState.targetSymbol) {
+					moveWatchlistItem(watchlistDragState.draggedSymbol, watchlistDragState.targetSymbol);
+					watchlistDragState.suppressClickUntil = Date.now() + 250;
+					renderWatchlist(window.tvWidget && window.tvWidget.activeChart ? window.tvWidget.activeChart().symbol() : "");
+				}
+				watchlistDragState.draggedSymbol = null;
+				watchlistDragState.pendingSymbol = null;
+				watchlistDragState.startY = 0;
+				watchlistDragState.active = false;
+				watchlistDragState.targetSymbol = null;
+				clearWatchlistDragClasses();
+			}
+
+			function syncActiveSymbol(widget, symbol) {
+				renderWatchlist(symbol);
+			}
+
+			var codeSvg = function(style) {
+				return '<svg style="' + style + '" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.93556 4.5061L3.43556 8.5061L3.00342 8.99998L3.43556 9.49386L6.93556 13.4939L8.06443 12.5061L4.99657 8.99998L8.06443 5.49386L6.93556 4.5061ZM11.0644 13.4939L14.5644 9.49386L14.9966 8.99998L14.5644 8.5061L11.0644 4.5061L9.93556 5.49386L13.0034 8.99998L9.93556 12.5061L11.0644 13.4939Z" fill="currentColor"/></svg>';
+			};
+
+			var customCSS =
+				"#theme-toggle { display: flex; flex-direction: row; align-items: center; gap: 6px; color: #d7dde8; font-size: 11px; margin-right: -2px; }" +
+				".switcher { display: inline-block; position: relative; width: 38px; height: 20px; vertical-align: middle; z-index: 0; -webkit-tap-highlight-color: transparent; }" +
+				".switcher input { position: absolute; inset: 0; opacity: 0; z-index: 1; cursor: pointer; }" +
+				".switcher .thumb-wrapper { display: block; border-radius: 20px; position: relative; width: 100%; height: 100%; }" +
+				".switcher .track { position: absolute; inset: 0; border-radius: 20px; background-color: #7c8698; }" +
+				"#theme-switch:checked + .thumb-wrapper .track { background-color: #2962ff; }" +
+				".switcher .thumb { display: block; width: 14px; height: 14px; border-radius: 14px; transition: transform 250ms ease-out; transform: translate(3px, 3px); background: #ffffff; }" +
+				".switcher input:checked + .thumb-wrapper .thumb { transform: translate(21px, 3px); }" +
+				".switcher:focus-within:before { content: ''; display: block; position: absolute; top: -2px; right: -2px; bottom: -2px; left: -2px; border-radius: 18px; outline: #2962ff solid 2px; }";
+
+			function initOnReady() {
+				var cssBlob = new Blob([customCSS], { type: "text/css" });
+				var cssBlobUrl = URL.createObjectURL(cssBlob);
+				var isDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+				var theme = getParameterByName("theme") || (isDark ? "dark" : "light");
+				var disableCustomIndicators = getParameterByName("no_custom") === "1";
+				var emptyCustomIndicators = getParameterByName("empty_custom") === "1";
+				var datafeed = createMockDatafeed();
+				appendDebugLog("initOnReady");
+				appendDebugLog("disableCustomIndicators=" + disableCustomIndicators);
+				appendDebugLog("emptyCustomIndicators=" + emptyCustomIndicators);
+				var widget = window.tvWidget = new TradingView.widget({
+					autosize: true,
+					symbol: getParameterByName("symbol") || "EWY",
+					interval: getParameterByName("interval") || "240",
+					container: "tv_chart_container",
+					datafeed: datafeed,
+					library_path: "charting_library/",
+					locale: getParameterByName("lang") || "zh",
+					custom_css_url: cssBlobUrl,
+					disabled_features: [
+						"use_localstorage_for_settings",
+						"open_account_manager",
+						"dom_widget"
+					],
+					enabled_features: [
+						"study_templates",
+						"pre_post_market_sessions",
+						"show_symbol_logos",
+						"show_exchange_logos",
+						"show_symbol_logo_in_legend",
+						"seconds_resolution",
+						"secondary_series_extend_time_scale",
+						"show_percent_option_for_right_margin",
+						"display_data_mode",
+						"items_favoriting",
+						"disable_resolution_rebuild",
+						"pre_post_market_price_line"
+					],
+					charts_storage_url: "https://saveload.tradingview.com",
+					charts_storage_api_version: "1.1",
+					client_id: "shell_mock_demo",
+					user_id: "public_user",
+					theme: theme,
+					custom_indicators_getter: disableCustomIndicators ? undefined : function(PineJS) {
+						appendDebugLog("custom_indicators_getter called");
+						if (emptyCustomIndicators) {
+							appendDebugLog("custom getter returns empty array");
+							return Promise.resolve([]);
+						}
+						try {
+							var indicator = window.createASRVCIndicator(PineJS);
+							console.log("Custom indicator loaded:", indicator && indicator.name, indicator && indicator.metainfo);
+							appendDebugLog("custom indicator built: " + (indicator && indicator.name));
+							return Promise.resolve([indicator]);
+						} catch (error) {
+							console.error("custom_indicators_getter failed:", error);
+							appendDebugLog("custom getter failed: " + String(error && error.message || error));
+							return Promise.resolve([]);
+						}
+					},
+					news_provider: function getNews(symbol, callback) {
+						callback({
+							title: "Top News Stories",
+							newsItems: createMockNews(symbol)
+						});
+					}
+				});
+
+				widget.onChartReady(function() {
+					appendDebugLog("onChartReady");
+					var currentSymbol = widget.activeChart().symbol();
+					updateASRVCDashboard(widget);
+					window.setInterval(function() {
+						updateASRVCDashboard(widget);
+					}, 1000);
+					widget.activeChart().crossHairMoved().subscribe(null, function(params) {
+						updateASRVCDashboard(widget, params && params.time);
+					});
+					widget.activeChart().onSymbolChanged().subscribe(null, function() {
+						updateASRVCDashboard(widget);
+					});
+					widget.activeChart().onIntervalChanged().subscribe(null, function() {
+						updateASRVCDashboard(widget);
+					});
+					widget.activeChart().onDataLoaded().subscribe(null, function() {
+						updateASRVCDashboard(widget);
+					});
+					syncActiveSymbol(widget, currentSymbol);
+					widget.customSymbolStatus()
+						.symbol(currentSymbol)
+						.setColor("#00BCD4")
+						.setVisible(true)
+						.setIcon(codeSvg(""))
+						.setTooltip("Mock datafeed")
+						.setDropDownContent([
+							{
+								title: "Mock datafeed",
+								icon: codeSvg("background-color: rgba(0, 188, 212, 0.15); border-radius: 100%"),
+								content: ["Shell prototype running on generated market data."]
+							}
+						]);
+
+					document.getElementById("watchlist-body").addEventListener("click", function(event) {
+						if (event.target.closest(".watchlist-row-remove")) {
+							return;
+						}
+						if (Date.now() < watchlistDragState.suppressClickUntil) {
+							return;
+						}
+						var row = event.target.closest(".watchlist-row");
+						if (!row) {
+							return;
+						}
+						var symbol = row.getAttribute("data-symbol");
+						widget.activeChart().setSymbol(symbol, function() {
+							syncActiveSymbol(widget, symbol);
+						});
+					});
+
+					document.getElementById("watchlist-body").addEventListener("click", function(event) {
+						var removeButton = event.target.closest(".watchlist-row-remove");
+						if (!removeButton) {
+							return;
+						}
+						event.preventDefault();
+						event.stopPropagation();
+						removeSymbolFromWatchlist(removeButton.getAttribute("data-remove-symbol"));
+						renderWatchlist(widget.activeChart().symbol());
+					});
+
+					document.getElementById("watchlist-body").addEventListener("mousedown", function(event) {
+						if (event.button !== 0) {
+							return;
+						}
+						if (event.target.closest(".watchlist-row-remove")) {
+							return;
+						}
+						var row = event.target.closest(".watchlist-row");
+						if (!row) {
+							return;
+						}
+						watchlistDragState.pendingSymbol = row.getAttribute("data-symbol");
+						watchlistDragState.startY = event.clientY;
+						watchlistDragState.active = false;
+						watchlistDragState.targetSymbol = null;
+					});
+
+					document.addEventListener("mousemove", function(event) {
+						if (!watchlistDragState.pendingSymbol) {
+							return;
+						}
+						if (!watchlistDragState.active && Math.abs(event.clientY - watchlistDragState.startY) > 4) {
+							watchlistDragState.active = true;
+							watchlistDragState.draggedSymbol = watchlistDragState.pendingSymbol;
+							var draggedRow = document.querySelector('.watchlist-row[data-symbol="' + watchlistDragState.draggedSymbol + '"]');
+							if (draggedRow) {
+								draggedRow.classList.add("is-dragging");
+							}
+						}
+						if (!watchlistDragState.active) {
+							return;
+						}
+						clearWatchlistDragClasses();
+						var draggedRowNow = document.querySelector('.watchlist-row[data-symbol="' + watchlistDragState.draggedSymbol + '"]');
+						if (draggedRowNow) {
+							draggedRowNow.classList.add("is-dragging");
+						}
+						var hovered = document.elementFromPoint(event.clientX, event.clientY);
+						var targetRow = hovered ? hovered.closest(".watchlist-row") : null;
+						if (!targetRow) {
+							watchlistDragState.targetSymbol = null;
+							return;
+						}
+						var targetSymbol = targetRow.getAttribute("data-symbol");
+						if (!targetSymbol || targetSymbol === watchlistDragState.draggedSymbol) {
+							watchlistDragState.targetSymbol = null;
+							return;
+						}
+						watchlistDragState.targetSymbol = targetSymbol;
+						targetRow.classList.add("drag-target");
+					});
+
+					document.addEventListener("mouseup", function() {
+						if (!watchlistDragState.pendingSymbol && !watchlistDragState.active) {
+							return;
+						}
+						finishWatchlistDrag();
+					});
+
+					document.addEventListener("mouseleave", function() {
+						if (!watchlistDragState.pendingSymbol && !watchlistDragState.active) {
+							return;
+						}
+						finishWatchlistDrag();
+					});
+
+					document.getElementById("watchlist-body").addEventListener("mouseleave", function() {
+						if (!watchlistDragState.active) {
+							return;
+						}
+						var rows = document.querySelectorAll(".watchlist-row.drag-target");
+						rows.forEach(function(item) {
+							item.classList.remove("drag-target");
+						});
+						watchlistDragState.targetSymbol = null;
+					});
+
+					document.getElementById("watchlist-add-button").addEventListener("click", function() {
+						setSearchMode(true);
+					});
+
+					document.getElementById("watchlist-search-close").addEventListener("click", function() {
+						setSearchMode(false);
+					});
+
+					document.getElementById("watchlist-search-input").addEventListener("input", function(event) {
+						watchlistSearchQuery = event.target.value || "";
+						renderWatchlistSearch();
+					});
+
+					document.getElementById("watchlist-search-results").addEventListener("click", function(event) {
+						var button = event.target.closest(".watchlist-search-add");
+						if (!button || button.disabled) {
+							return;
+						}
+						var symbol = button.getAttribute("data-symbol");
+						addSymbolToWatchlist(symbol);
+						renderWatchlist(widget.activeChart().symbol());
+						renderWatchlistSearch();
+					});
+				});
+
+				widget.headerReady().then(function() {
+					var themeToggleEl = widget.createButton({
+						useTradingViewStyle: false,
+						align: "right"
+					});
+					themeToggleEl.dataset.internalAllowKeyboardNavigation = "true";
+					themeToggleEl.id = "theme-toggle";
+					themeToggleEl.innerHTML =
+						'<label for="theme-switch" id="theme-switch-label">Dark Mode</label>' +
+						'<div class="switcher">' +
+						'<input type="checkbox" id="theme-switch" tabindex="-1">' +
+						'<span class="thumb-wrapper"><span class="track"></span><span class="thumb"></span></span>' +
+						"</div>";
+					themeToggleEl.title = "Toggle theme";
+					var checkboxEl = themeToggleEl.querySelector("#theme-switch");
+					checkboxEl.checked = theme === "dark";
+					checkboxEl.addEventListener("change", function() {
+						var themeToSet = this.checked ? "dark" : "light";
+						widget.changeTheme(themeToSet, { disableUndo: true });
+					});
+
+				});
+
+				renderWatchlist(getParameterByName("symbol") || "EWY");
+				renderWatchlistSearch();
+
+				window.frames[0].focus();
+			}
+
+			window.addEventListener("DOMContentLoaded", initOnReady, false);
+		</script>
+	</head>
+
+	<body>
+			<div id="app-shell">
+				<div id="chart-shell">
+					<div id="tv_chart_container"></div>
+					<div id="asrvc-dashboard" class="is-hidden"></div>
+					<div id="debug-log"></div>
+				</div>
+			<aside id="right-shell" aria-label="Watchlist sidebar">
+				<div id="right-main">
+						<div id="watchlist-panel">
+						<div class="watchlist-toolbar">
+							<div class="watchlist-toolbar-title">Watchlist</div>
+							<div class="watchlist-toolbar-actions">
+								<button id="watchlist-add-button" class="watchlist-icon-button" type="button" aria-label="Add symbol">
+									<svg viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" d="M7 13h6V7h2v6h6v2h-6v6h-2v-6H7z"></path></svg>
+								</button>
+							</div>
+						</div>
+						<div class="watchlist-table-header">
+							<span>商品代码</span>
+							<span>最新价</span>
+							<span>涨跌</span>
+							<span>涨跌%</span>
+						</div>
+						<div id="watchlist-body" class="watchlist-body"></div>
+						<div id="watchlist-search-panel" class="watchlist-search-panel is-hidden">
+							<div class="watchlist-search-topbar">
+								<div class="watchlist-search-title">搜索商品代码</div>
+								<button id="watchlist-search-close" class="watchlist-search-close" type="button" aria-label="Close search">
+									<svg viewBox="0 0 28 28" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="m8.7 8 5.3 5.3L19.3 8l.7.7-5.3 5.3 5.3 5.3-.7.7-5.3-5.3L8.7 20l-.7-.7 5.3-5.3L8 8.7 8.7 8Z"></path></svg>
+								</button>
+							</div>
+							<div class="watchlist-search-box">
+								<input id="watchlist-search-input" class="watchlist-search-input" type="text" placeholder="输入商品代码或名称" />
+							</div>
+							<div id="watchlist-search-results" class="watchlist-search-results"></div>
+						</div>
+					</div>
+				</div>
+				<div id="right-rail">
+					<button class="rail-button is-active" type="button" aria-label="Watchlist">
+						<svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" d="M28 16H16v1h12v-1ZM28 20H16v1h12v-1ZM16 24h12v1H16v-1Z"></path><path fill="currentColor" fill-rule="evenodd" d="m22 30-10 4V12a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v22l-10-4Zm-9 2.52V12h18v20.52l-9-3.6-9 3.6Z"></path></svg>
+					</button>
+					<button class="rail-button" type="button" aria-label="Alerts">
+						<svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" d="M35 14.66 29.16 9l-.7.72 5.84 5.66.7-.72ZM9 14.66 14.84 9l.7.72-5.84 5.66-.7-.72ZM22 16v7h-5v1h6v-8h-1Z"></path><path fill="currentColor" fill-rule="evenodd" d="M22 33a11 11 0 1 0 0-22 11 11 0 0 0 0 22Zm0-1a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"></path></svg>
+					</button>
+					<button class="rail-button" type="button" aria-label="Object tree">
+						<svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" d="M21.34 12.13a1 1 0 0 1 .98 0l10.41 5.93a1 1 0 0 1 0 1.73l-10.4 5.93a1 1 0 0 1-.99 0L10.78 19.8a1 1 0 0 1 0-1.75l10.56-5.92Zm.49.87-10.56 5.93 10.56 5.93 10.4-5.93L21.84 13ZM33.5 24.86l-11.66 6.8L10 25l.5-.87 11.33 6.38L32.99 24l.5.87Z"></path></svg>
+					</button>
+					<button class="rail-button" type="button" aria-label="Chat">
+						<svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M11 14.5a2.5 2.5 0 0 1 2.5-2.5h13a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5H14.3l-.15.15L11 29.29V14.5Zm2.5-3.5a3.5 3.5 0 0 0-3.5 3.5v17.2l.85-.85L14.71 27H19v.5a3.5 3.5 0 0 0 3.5 3.5H29.3l3.86 3.85.85.86V22.5a3.5 3.5 0 0 0-3.5-3.5H30v-4.5a3.5 3.5 0 0 0-3.5-3.5h-13ZM30 20v3.5a3.5 3.5 0 0 1-3.5 3.5H20v.5a2.5 2.5 0 0 0 2.5 2.5H29.7l.15.15L33 33.29V22.5a2.5 2.5 0 0 0-2.5-2.5H30Z"></path></svg>
+					</button>
+					<div class="rail-spacer"></div>
+					<button class="rail-button" type="button" aria-label="Calendar">
+						<svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M15 11h2v4h-2v-4Zm-1 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1h8v-1a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1h1a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V15a3 3 0 0 1 3-3h1v-1Zm4 2h8v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2h1a2 2 0 0 1 2 2v4H11v-4c0-1.1.9-2 2-2h1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2Zm-7 7v11c0 1.1.9 2 2 2h18a2 2 0 0 0 2-2V20H11Zm18-9h-2v4h2v-4Z"></path></svg>
+					</button>
+					<button class="rail-button" type="button" aria-label="Notifications">
+						<svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" d="M22 8a3.99 3.99 0 0 1 3.941 3.303A10 10 0 0 1 32 20.496v6.554a2.501 2.501 0 0 1-.5 4.95h-5.626a4.002 4.002 0 0 1-7.748 0H12.5a2.5 2.5 0 0 1-.5-4.95v-6.554c0-4.123 2.496-7.664 6.059-9.193A3.99 3.99 0 0 1 22 8"></path></svg>
+					</button>
+					<button class="rail-button" type="button" aria-label="Products">
+						<svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" d="M22 5a17 17 0 1 1 0 34 17 17 0 0 1 0-34m-8 22a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1zm7 0a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1zm7 0a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1z"></path></svg>
+					</button>
+					<button class="rail-button" type="button" aria-label="Help">
+						<svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" d="M22 8c7.732 0 14 6.268 14 14s-6.268 14-14 14S8 29.732 8 22 14.268 8 22 8m.31 5C24.9 13 27 15.1 27 17.69a4.31 4.31 0 0 1-2.195 3.754l-.872.492a2.81 2.81 0 0 0-1.433 2.45V25h-1v-.614c0-1.377.743-2.647 1.942-3.322l.872-.49A3.31 3.31 0 0 0 26 17.688 3.69 3.69 0 0 0 22.31 14H22a4 4 0 0 0-4 4h-1a5 5 0 0 1 5-5z"></path></svg>
+					</button>
+				</div>
+			</aside>
+		</div>
+	</body>
+</html>
