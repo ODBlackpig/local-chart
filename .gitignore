@@ -5,4 +5,3 @@ node_modules/
 *.pyc
 __pycache__/
 .gemini/
-QMT_TradingView_Integration_Spec.md
